@@ -38,7 +38,7 @@ GitHub-Flavored Markdown (GFM): headings, bold, italic, strikethrough, ordered/u
 
 ### Why don't my images show up?
 
-Markflow only supports **absolute image URLs** (e.g. `![](https://example.com/image.png)`). Relative paths like `![](./image.png)` don't resolve because the renderer is sandboxed.
+Images with a web address (`![](https://example.com/image.png)`) show when you're online. For images stored next to your file (`![](image.png)`), iOS lets Markflow read only the file you opened, so tap **Show images from this file's folder** and pick that folder. Markflow remembers it after that.
 
 ### Does Markflow send any data anywhere?
 

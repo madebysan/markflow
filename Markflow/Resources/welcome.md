@@ -51,7 +51,7 @@ Images use this syntax — paste an absolute URL and Markflow will fetch it when
 ![Alt text](https://example.com/photo.jpg)
 ```
 
-> Relative paths (`./photo.png`) aren't supported yet — use absolute URLs.
+> Images stored next to your file (`photo.png`) show once you allow its folder. Tap **Show images from this file's folder** when it appears.
 
 ## Blockquote
 
@@ -84,7 +84,7 @@ console.log(greet("Markflow"))
 | GFM tables       | ✓         | Column alignment works         |
 | Task lists       | ✓         | Checkbox renders green         |
 | Mermaid diagrams | ✓         | Use ` ```mermaid ` fence       |
-| Inline images    | ✓         | Absolute URLs only for now     |
+| Inline images    | ✓         | From the web or next to a file |
 
 ## Diagrams
 

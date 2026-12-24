@@ -1,6 +1,16 @@
 import Foundation
+import ImageIO
 import UniformTypeIdentifiers
 import WebKit
+
+/// Where a document's relative images are read from.
+struct ImageFolder {
+    /// The document's own folder, which its image paths start from.
+    let url: URL
+    /// The folder Markflow may read: `url` itself or one that contains it.
+    /// Image paths can't leave it.
+    let accessRoot: URL
+}
 
 /// Folders the user has let Markflow read, so a file opened from another app
 /// can show images stored next to it.
@@ -21,11 +31,7 @@ enum FolderAccess {
 
     /// The granted folder that contains `documentURL`, if any (the closest one).
     static func grantedFolder(for documentURL: URL) -> URL? {
-        let parent = documentURL.deletingLastPathComponent().standardizedFileURL.path
-        let match = bookmarks.keys
-            .filter { parent == $0 || parent.hasPrefix($0 + "/") }
-            .max(by: { $0.count < $1.count })
-        guard let match, let data = bookmarks[match] else { return nil }
+        guard let match = grantedPath(for: documentURL), let data = bookmarks[match] else { return nil }
         var stale = false
         guard let url = try? URL(resolvingBookmarkData: data, bookmarkDataIsStale: &stale) else {
             forget(match)
@@ -43,18 +49,32 @@ enum FolderAccess {
         return url
     }
 
+    private static func grantedPath(for documentURL: URL) -> String? {
+        let parent = documentURL.deletingLastPathComponent().standardizedFileURL.path
+        return bookmarks.keys
+            .filter { parent == $0 || parent.hasPrefix($0 + "/") }
+            .max(by: { $0.count < $1.count })
+    }
+
     private static func forget(_ path: String) {
         var store = bookmarks
         store[path] = nil
         UserDefaults.standard.set(store, forKey: storeKey)
     }
 
-    /// The folder images should be read from: a granted folder, or the
-    /// document's own folder when it sits inside Markflow's Documents.
-    static func imageFolder(for documentURL: URL?) -> URL? {
+    /// The document's folder, when it sits inside a granted folder or
+    /// Markflow's Documents.
+    static func imageFolder(for documentURL: URL?) -> ImageFolder? {
         guard let documentURL else { return nil }
-        if isInsideAppDocuments(documentURL) { return documentURL.deletingLastPathComponent() }
-        return grantedFolder(for: documentURL)
+        let parent = documentURL.deletingLastPathComponent()
+        if isInsideAppDocuments(documentURL) {
+            return ImageFolder(url: parent, accessRoot: PreviewAssets.documentsURL)
+        }
+        guard let path = grantedPath(for: documentURL),
+              let root = grantedFolder(for: documentURL) else { return nil }
+        // The part of the path between the granted folder and the document's.
+        let below = String(parent.standardizedFileURL.path.dropFirst(path.count))
+        return ImageFolder(url: below.isEmpty ? root : root.appendingPathComponent(below), accessRoot: root)
     }
 
     /// True when the document refers to local images that can't be shown
@@ -98,24 +118,32 @@ enum FolderAccess {
 /// Serves relative images to the preview as `markflow-file://image/<path>`:
 /// first from the document's folder (when Markflow may read it), then from
 /// Markflow's Documents, where images inserted in the app live. Paths can't
-/// leave those folders.
+/// leave those folders, and only pictures are served, only to the preview page.
 final class DocumentImageSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "markflow-file"
     static let basePath = "markflow-file://image/"
 
     /// The document's folder, or nil when Markflow can't read it.
-    var folder: URL?
+    var folder: ImageFolder?
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url else { return task.didFailWithError(URLError(.badURL)) }
-        let relative = String(url.path.drop(while: { $0 == "/" }))
-        let roots = [folder, PreviewAssets.documentsURL].compactMap { $0 }
-        for root in roots {
+        guard PreviewPage.isPreviewPage(task.request.mainDocumentURL) else {
+            return task.didFailWithError(URLError(.noPermissionsToReadFile))
+        }
+        // preview.js writes "../" as "..%2F", which WebKit leaves in place.
+        let path = url.path(percentEncoded: true).removingPercentEncoding ?? url.path
+        let relative = String(path.drop(while: { $0 == "/" }))
+        let documents = PreviewAssets.documentsURL
+        let folders = [folder, ImageFolder(url: documents, accessRoot: documents)].compactMap { $0 }
+        for folder in folders {
+            let root = folder.accessRoot
             let scoped = root.startAccessingSecurityScopedResource()
             defer { if scoped { root.stopAccessingSecurityScopedResource() } }
             let base = root.standardizedFileURL.path
-            let file = root.appendingPathComponent(relative).standardizedFileURL
-            guard file.path.hasPrefix(base + "/"), let data = try? Data(contentsOf: file) else { continue }
+            let file = folder.url.appendingPathComponent(relative).standardizedFileURL
+            guard file.path.hasPrefix(base + "/"), let data = try? Data(contentsOf: file),
+                  Self.isPicture(data, extension: file.pathExtension) else { continue }
             let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
             task.didReceive(URLResponse(url: url, mimeType: mime, expectedContentLength: data.count, textEncodingName: nil))
             task.didReceive(data)
@@ -126,4 +154,13 @@ final class DocumentImageSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {}
+
+    /// Anything WebKit draws in an <img>: images, PDFs and silent video,
+    /// going by the name, or by the contents when the name doesn't say.
+    private static func isPicture(_ data: Data, extension name: String) -> Bool {
+        if let type = UTType(filenameExtension: name),
+           type.conforms(to: .image) || type.conforms(to: .pdf) || type.conforms(to: .movie) { return true }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
+        return CGImageSourceGetType(source) != nil
+    }
 }

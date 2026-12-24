@@ -79,15 +79,16 @@
     if (sizePx) root.setProperty('--body-font-size', sizePx + 'px');
   };
 
-  // Rewrite relative <img src> paths to absolute file:// URLs scoped to
+  // Rewrite relative <img src> paths to absolute URLs scoped to
   // window.imageBasePath (set from Swift). Leaves absolute URLs alone.
+  // "../" becomes "..%2F", or WebKit would drop it before Swift sees the path.
   function rewriteImageSources(root) {
     if (!window.imageBasePath) return;
     root.querySelectorAll('img').forEach((img) => {
       const src = img.getAttribute('src') || '';
       if (!src) return;
       if (/^(https?:|file:|data:|\/)/.test(src)) return;
-      img.setAttribute('src', window.imageBasePath + src);
+      img.setAttribute('src', window.imageBasePath + src.replace(/(?<=^|\/)\.\.\//g, '..%2F'));
     });
   }
 
@@ -137,6 +138,21 @@
     });
   }
 
+  // Parse and clean the document's HTML outside the page. In the live page a
+  // <meta refresh>, <iframe>, <link> or image starts working the moment it is
+  // parsed, before it can be removed.
+  function parseSafely(html) {
+    const root = document.implementation.createHTMLDocument('').createElement('div');
+    // Scripting is off in that document, so what is inside <noscript> would
+    // show. <noembed> is parsed the way the page parses it, and stays hidden.
+    root.innerHTML = html.replace(/<(\/?)noscript\b/gi, '<$1noembed');
+    sanitizeRenderedMarkdown(root);
+    rewriteImageSources(root);
+    const fragment = document.createDocumentFragment();
+    while (root.firstChild) fragment.appendChild(root.firstChild);
+    return fragment;
+  }
+
   // Expose render() for Swift to call via evaluateJavaScript
   let mermaidCounter = 0;
   window.render = async function(md) {
@@ -146,10 +162,7 @@
       return;
     }
     try {
-      el.innerHTML = marked.parse(md);
-      sanitizeRenderedMarkdown(el);
-
-      rewriteImageSources(el);
+      el.replaceChildren(parseSafely(marked.parse(md)));
 
       // Syntax highlight any language-* code blocks (skip mermaid)
       el.querySelectorAll('pre code[class*="language-"]').forEach((block) => {

@@ -13,8 +13,10 @@
 		1C38B4F36231910110F7A914 /* preview.html in Resources */ = {isa = PBXBuildFile; fileRef = 4B561E95D4411E64ACD65FFA /* preview.html */; };
 		264899C033E4C776381354A8 /* ImageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1EE986DBAB7D4A81C1346C /* ImageStore.swift */; };
 		27645E6618F39052A6EA5112 /* mermaid.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 8C4279291B38384200DC0ED7 /* mermaid.min.js */; };
+		2C827F562089B8DA8BB1BA95 /* PDFExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5D535E881391E3DE531A78 /* PDFExporterTests.swift */; };
 		2D376B69B6BB2D3479C0E888 /* marked.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BD63FB0C10885B6AC27B18C /* marked.min.js */; };
 		395F6F4C5714EA9A32868686 /* PreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96A127F1DF08DC0942CCDE2 /* PreviewView.swift */; };
+		3A1AFC34D1693349533C533C /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90FF68784D5E05C59E3E6C7 /* TestSupport.swift */; };
 		4913E3E042BE5D79D4A2E21E /* WebViewPrewarmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EDCBDF8383F57432E097047 /* WebViewPrewarmer.swift */; };
 		4FB2791CD85D2E0947812398 /* EditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F6B86A64108045E28EE7DE /* EditView.swift */; };
 		54C2AAEB6B7AD0B3A181B0D7 /* PDFExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B545356DD7B2C47C2D3CF36D /* PDFExporter.swift */; };
@@ -22,23 +24,38 @@
 		5B0A690966FC718EDFD87261 /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3FFF921803E8AC84F4A190 /* AppLinks.swift */; };
 		5C54A65715FA20BDE79CE09F /* JetBrainsMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 42CA1C0FD6263B1CA615A128 /* JetBrainsMono-Regular.ttf */; };
 		5CE0E8B0D0E971E5E99111EC /* highlight-github.css in Resources */ = {isa = PBXBuildFile; fileRef = CE6818521117AE0878C221A4 /* highlight-github.css */; };
+		66FDAE53DE3025F42B39074C /* PreviewPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8582394C2F5D438262E8B577 /* PreviewPage.swift */; };
 		7E8A953592513F1414EF1CBB /* MarkflowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B96448590D3A726722BFA597 /* MarkflowApp.swift */; };
 		8212AF08CC08141886FA2875 /* PreviewAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA73EFC38D3A3EFCA1A4AE9 /* PreviewAssets.swift */; };
 		82E44933A76399EF81171A06 /* welcome.md in Resources */ = {isa = PBXBuildFile; fileRef = 36FF6F883E08456B1A6C45B9 /* welcome.md */; };
 		86EE696DD12690A03D8465E3 /* iAWriterQuattroS-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EBAAEBE32609775C2809550F /* iAWriterQuattroS-Bold.ttf */; };
+		8B1B325BFD299C34088E21AB /* PreviewSafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3E0C953026A884CAF91A9B /* PreviewSafetyTests.swift */; };
 		915F0ABFA148F03F984819DC /* DocumentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFFA675B2F8EB1DFB255B70F /* DocumentView.swift */; };
 		95917FD220A52275687202B6 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41EF046CA3EE526DBB1EA20C /* ShareSheet.swift */; };
 		A0DC83F5A72B30C24D9506AE /* highlight.min.js in Resources */ = {isa = PBXBuildFile; fileRef = B5A3CDF1D48F9F8AF284318C /* highlight.min.js */; };
+		A1F151E2E4074CDF19D142A0 /* RenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2158EF40C56EBB8DD85F67B2 /* RenderingTests.swift */; };
 		A97C4AF181F274646E707ECB /* FolderPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEAE2FEE34FB217014F4A03 /* FolderPicker.swift */; };
 		B39058A6266705803F5F6590 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 65EA095BC1F74475445C0606 /* PrivacyInfo.xcprivacy */; };
 		B773466CBF19542667484DBA /* iAWriterQuattroS-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 34C6D8C3C173C89767EBE9C8 /* iAWriterQuattroS-Regular.ttf */; };
 		B93C8C70AED78809F171BDAE /* AccentColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5176ADC5810396E3CA3DA4FC /* AccentColor.swift */; };
+		BCE98B3318556367AD7F6001 /* EditorToolbarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED2A54BB621ADD2D28A1831 /* EditorToolbarTests.swift */; };
 		CF272BC6F19DC1E40D9631DC /* JetBrainsMono-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C62487C474A094BE882CB47F /* JetBrainsMono-Bold.ttf */; };
 		DC71C81B77135BE7BAE92D5D /* preview.js in Resources */ = {isa = PBXBuildFile; fileRef = E5DC9E1E126C7B4CC6F8D12F /* preview.js */; };
 		DCBA1981092BEE9E99580E27 /* FolderAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDDDF9AAF2F810594D9A8A82 /* FolderAccess.swift */; };
 		DEF784FE4631DFB23F76D417 /* ImagePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB884EA862099EAC0FCB4CAB /* ImagePickerSheet.swift */; };
+		E5690AA0B663E95D468ADA2B /* DocumentImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9BF65A6DD0E67020759A9A4 /* DocumentImageTests.swift */; };
 		E7440F9CBE19F192191DA3EF /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC466180FA15E44EBC9BBF8 /* HomeView.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		881686B9B243D5ECA96395E8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4A443FCD5BE656F34D635D5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 150E906E66BA51522CED860C;
+			remoteInfo = Markflow;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		0C50858AC1E06350E38CB309 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -48,6 +65,7 @@
 		1E667F2B55F149B8B84F82A6 /* highlight-github-dark.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "highlight-github-dark.css"; sourceTree = "<group>"; };
 		1EDCBDF8383F57432E097047 /* WebViewPrewarmer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewPrewarmer.swift; sourceTree = "<group>"; };
 		1F1EE986DBAB7D4A81C1346C /* ImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStore.swift; sourceTree = "<group>"; };
+		2158EF40C56EBB8DD85F67B2 /* RenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderingTests.swift; sourceTree = "<group>"; };
 		34C6D8C3C173C89767EBE9C8 /* iAWriterQuattroS-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iAWriterQuattroS-Regular.ttf"; sourceTree = "<group>"; };
 		36FF6F883E08456B1A6C45B9 /* welcome.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = welcome.md; sourceTree = "<group>"; };
 		41EF046CA3EE526DBB1EA20C /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
@@ -55,10 +73,15 @@
 		4B561E95D4411E64ACD65FFA /* preview.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = preview.html; sourceTree = "<group>"; };
 		5176ADC5810396E3CA3DA4FC /* AccentColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentColor.swift; sourceTree = "<group>"; };
 		65EA095BC1F74475445C0606 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7BCF82B1050BBDE7326A6FFB /* MarkflowTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MarkflowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8582394C2F5D438262E8B577 /* PreviewPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPage.swift; sourceTree = "<group>"; };
 		8C4279291B38384200DC0ED7 /* mermaid.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mermaid.min.js; sourceTree = "<group>"; };
+		8D3E0C953026A884CAF91A9B /* PreviewSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSafetyTests.swift; sourceTree = "<group>"; };
+		8ED2A54BB621ADD2D28A1831 /* EditorToolbarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorToolbarTests.swift; sourceTree = "<group>"; };
 		91C4B697C05D869057F0987D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9BD63FB0C10885B6AC27B18C /* marked.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = marked.min.js; sourceTree = "<group>"; };
 		A1F6B86A64108045E28EE7DE /* EditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditView.swift; sourceTree = "<group>"; };
+		A90FF68784D5E05C59E3E6C7 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		B545356DD7B2C47C2D3CF36D /* PDFExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExporter.swift; sourceTree = "<group>"; };
 		B5A3CDF1D48F9F8AF284318C /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
 		B96448590D3A726722BFA597 /* MarkflowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkflowApp.swift; sourceTree = "<group>"; };
@@ -67,9 +90,11 @@
 		C11F2D8BB2D849BE27ECEAC1 /* Markflow.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Markflow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C62487C474A094BE882CB47F /* JetBrainsMono-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "JetBrainsMono-Bold.ttf"; sourceTree = "<group>"; };
 		C96A127F1DF08DC0942CCDE2 /* PreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewView.swift; sourceTree = "<group>"; };
+		C9BF65A6DD0E67020759A9A4 /* DocumentImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentImageTests.swift; sourceTree = "<group>"; };
 		CB884EA862099EAC0FCB4CAB /* ImagePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePickerSheet.swift; sourceTree = "<group>"; };
 		CDDDF9AAF2F810594D9A8A82 /* FolderAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderAccess.swift; sourceTree = "<group>"; };
 		CE6818521117AE0878C221A4 /* highlight-github.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "highlight-github.css"; sourceTree = "<group>"; };
+		CF5D535E881391E3DE531A78 /* PDFExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExporterTests.swift; sourceTree = "<group>"; };
 		D14F24817E86AA8610867B5C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		DA3FFF921803E8AC84F4A190 /* AppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLinks.swift; sourceTree = "<group>"; };
 		E5DC9E1E126C7B4CC6F8D12F /* preview.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = preview.js; sourceTree = "<group>"; };
@@ -104,6 +129,19 @@
 			path = fonts;
 			sourceTree = "<group>";
 		};
+		462B5C92CCDD1DFA58D7BB8E /* MarkflowTests */ = {
+			isa = PBXGroup;
+			children = (
+				C9BF65A6DD0E67020759A9A4 /* DocumentImageTests.swift */,
+				8ED2A54BB621ADD2D28A1831 /* EditorToolbarTests.swift */,
+				CF5D535E881391E3DE531A78 /* PDFExporterTests.swift */,
+				8D3E0C953026A884CAF91A9B /* PreviewSafetyTests.swift */,
+				2158EF40C56EBB8DD85F67B2 /* RenderingTests.swift */,
+				A90FF68784D5E05C59E3E6C7 /* TestSupport.swift */,
+			);
+			path = MarkflowTests;
+			sourceTree = "<group>";
+		};
 		5E84B632DF95956E659CCA61 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -132,6 +170,7 @@
 				B96448590D3A726722BFA597 /* MarkflowApp.swift */,
 				B545356DD7B2C47C2D3CF36D /* PDFExporter.swift */,
 				BCA73EFC38D3A3EFCA1A4AE9 /* PreviewAssets.swift */,
+				8582394C2F5D438262E8B577 /* PreviewPage.swift */,
 				65EA095BC1F74475445C0606 /* PrivacyInfo.xcprivacy */,
 				15518783BCA726EFB1A201D0 /* RecentsStore.swift */,
 				5E84B632DF95956E659CCA61 /* Resources */,
@@ -144,6 +183,7 @@
 			isa = PBXGroup;
 			children = (
 				C11F2D8BB2D849BE27ECEAC1 /* Markflow.app */,
+				7BCF82B1050BBDE7326A6FFB /* MarkflowTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -152,6 +192,7 @@
 			isa = PBXGroup;
 			children = (
 				A2660238DDB336B206C22771 /* Markflow */,
+				462B5C92CCDD1DFA58D7BB8E /* MarkflowTests */,
 				B7B2A318FC58BE6BA870DC45 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -177,6 +218,24 @@
 			productReference = C11F2D8BB2D849BE27ECEAC1 /* Markflow.app */;
 			productType = "com.apple.product-type.application";
 		};
+		15FD7C8C73F210C672D7268B /* MarkflowTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 212D5AC8150D07E5FD1322C3 /* Build configuration list for PBXNativeTarget "MarkflowTests" */;
+			buildPhases = (
+				886B543A2494E71BD68DB9B0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A73235E37AF32412D191788 /* PBXTargetDependency */,
+			);
+			name = MarkflowTests;
+			packageProductDependencies = (
+			);
+			productName = MarkflowTests;
+			productReference = 7BCF82B1050BBDE7326A6FFB /* MarkflowTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -187,6 +246,10 @@
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					150E906E66BA51522CED860C = {
+						DevelopmentTeam = QAMM2A6WRQ;
+						ProvisioningStyle = Automatic;
+					};
+					15FD7C8C73F210C672D7268B = {
 						DevelopmentTeam = QAMM2A6WRQ;
 						ProvisioningStyle = Automatic;
 					};
@@ -207,6 +270,7 @@
 			projectRoot = "";
 			targets = (
 				150E906E66BA51522CED860C /* Markflow */,
+				15FD7C8C73F210C672D7268B /* MarkflowTests */,
 			);
 		};
 /* End PBXProject section */
@@ -236,6 +300,19 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		886B543A2494E71BD68DB9B0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5690AA0B663E95D468ADA2B /* DocumentImageTests.swift in Sources */,
+				BCE98B3318556367AD7F6001 /* EditorToolbarTests.swift in Sources */,
+				2C827F562089B8DA8BB1BA95 /* PDFExporterTests.swift in Sources */,
+				8B1B325BFD299C34088E21AB /* PreviewSafetyTests.swift in Sources */,
+				A1F151E2E4074CDF19D142A0 /* RenderingTests.swift in Sources */,
+				3A1AFC34D1693349533C533C /* TestSupport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F70D41FAFDA72CDA0D6AACE6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -252,6 +329,7 @@
 				7E8A953592513F1414EF1CBB /* MarkflowApp.swift in Sources */,
 				54C2AAEB6B7AD0B3A181B0D7 /* PDFExporter.swift in Sources */,
 				8212AF08CC08141886FA2875 /* PreviewAssets.swift in Sources */,
+				66FDAE53DE3025F42B39074C /* PreviewPage.swift in Sources */,
 				395F6F4C5714EA9A32868686 /* PreviewView.swift in Sources */,
 				58D1CF5047F1D9F84DF05BF6 /* RecentsStore.swift in Sources */,
 				0E8D615F39BD52D86741C02C /* SettingsView.swift in Sources */,
@@ -261,6 +339,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0A73235E37AF32412D191788 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 150E906E66BA51522CED860C /* Markflow */;
+			targetProxy = 881686B9B243D5ECA96395E8 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		361986C6E2C65E919F561465 /* Debug */ = {
@@ -330,19 +416,36 @@
 			};
 			name = Debug;
 		};
+		551D362F6F06B43717094605 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.markflow.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markflow.app/Markflow";
+			};
+			name = Release;
+		};
 		5AC59CD9CBFF1AACCD470D1D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markflow/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.san.markflow;
 				PRODUCT_NAME = Markflow;
 				SDKROOT = iphoneos;
@@ -355,20 +458,37 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markflow/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.san.markflow;
 				PRODUCT_NAME = Markflow;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
+		};
+		A7582977DE9E50E0A53FD36E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.markflow.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markflow.app/Markflow";
+			};
+			name = Debug;
 		};
 		CA03214ABBEA8ECE09412065 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -438,6 +558,15 @@
 			buildConfigurations = (
 				5AC59CD9CBFF1AACCD470D1D /* Debug */,
 				6E6D252C4969A052D8D13B8F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		212D5AC8150D07E5FD1322C3 /* Build configuration list for PBXNativeTarget "MarkflowTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7582977DE9E50E0A53FD36E /* Debug */,
+				551D362F6F06B43717094605 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

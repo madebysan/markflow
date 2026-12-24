@@ -5,7 +5,7 @@
 <p>Open Markdown files on your iPhone as rendered documents.<br>
 Read, edit, save or share them without moving the file into another app.</p>
 
-<p><strong>Version 0.2.0</strong> · iOS 26+</p>
+<p><strong>Version 0.3.0</strong> · iOS 26+</p>
 
 <p>
   <img src="https://img.shields.io/badge/Swift-f05138" alt="Swift">
@@ -31,7 +31,7 @@ Tap the floating eye and pencil button to switch between Preview and Edit. Edits
 
 ## Limits
 
-Images stored next to a file you open from Files or another app (`![](image.png)`) don't display yet. Images you insert with Markflow, and images with web addresses, do.
+Images stored next to a file you open from Files or another app (`![](image.png)`) need your permission once: tap **Show images from this file's folder** and pick that folder. Images you insert with Markflow, and images with web addresses, show without it. Photos you insert stay in Markflow's own folder and are copied next to the file only where iOS allows it.
 
 ## Install
 

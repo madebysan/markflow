@@ -7,7 +7,16 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
     // before createPDF's async completion fires.
     private static var active: [PDFExporter] = []
 
+    /// Seconds an export may take before it fails, not counting time the app
+    /// is suspended.
+    static var timeLimit: TimeInterval = 120
+    /// Seconds to wait for the document's images once it has rendered.
+    private static let imageTimeLimit = 10
+
+    private let page = PreviewPage()
     private let webView: WKWebView
+    private var pageLoad: WKNavigation?
+    private var timer: Timer?
     private let markdown: String
     private let font: DocumentFont
     private let fontSize: Double
@@ -17,6 +26,7 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
 
     private init(
         markdown: String,
+        documentURL: URL?,
         font: DocumentFont,
         fontSize: Double,
         title: String,
@@ -28,8 +38,8 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
         self.title = title
         self.completion = completion
 
-        let config = WKWebViewConfiguration()
-        config.defaultWebpagePreferences.allowsContentJavaScript = true
+        page.imageHandler.folder = FolderAccess.imageFolder(for: documentURL)
+        let config = page.makeConfiguration()
         let userController = WKUserContentController()
         config.userContentController = userController
 
@@ -44,6 +54,7 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
 
     static func export(
         markdown: String,
+        documentURL: URL?,
         font: DocumentFont,
         fontSize: Double,
         title: String,
@@ -51,6 +62,7 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
     ) {
         let exporter = PDFExporter(
             markdown: markdown,
+            documentURL: documentURL,
             font: font,
             fontSize: fontSize,
             title: title,
@@ -73,27 +85,33 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
             // No key window (background, scene transition) — fail fast so
             // the caller's `exportingPDF` flag gets reset and the user can
             // retry.
-            finish(.failure(NSError(
-                domain: "PDFExporter",
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "Markflow can't export PDF right now. Try again."]
-            )))
+            finish(.failure(Self.cannotExport))
             return
         }
         webView.alpha = 0
         window.addSubview(webView)
 
-        webView.loadFileURL(
-            PreviewAssets.previewHTMLURL,
-            allowingReadAccessTo: PreviewAssets.documentsURL
-        )
+        var secondsLeft = Self.timeLimit
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            secondsLeft -= 1
+            if secondsLeft <= 0 { self?.finish(.failure(Self.cannotExport)) }
+        }
+
+        pageLoad = page.load(in: webView)
     }
+
+    private static let cannotExport = NSError(
+        domain: "PDFExporter",
+        code: 1,
+        userInfo: [NSLocalizedDescriptionKey: "Markflow can't export PDF right now. Try again."]
+    )
 
     private func finish(_ result: Result<URL, Error>) {
         // Guard against double-completion: didFail + renderDone races, or
         // the same race firing across the createPDF main-queue dispatch.
         guard !didFinishOnce else { return }
         didFinishOnce = true
+        timer?.invalidate()
         webView.removeFromSuperview()
         completion(result)
         Self.active.removeAll(where: { $0 === self })
@@ -102,16 +120,33 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
     // MARK: - WKNavigationDelegate
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        let basePath = "file://" + PreviewAssets.documentsURL.path + "/"
-        let escapedBase = Self.jsonString(from: basePath)
-        let family = Self.jsonString(from: font.cssFamily)
-        let stretch = Self.jsonString(from: font.cssStretch)
-        let escapedMD = Self.jsonString(from: markdown)
+        guard PreviewPage.isPreviewPage(webView.url) else { return }
 
+        // Images below the fold may be lazy, which here means never: ask for
+        // them all, then wait until each has loaded or failed.
         let js = """
-        window.imageBasePath = \(escapedBase);
-        setFontPreferences(\(family), \(stretch), \(Int(fontSize)));
-        render(\(escapedMD)).then(function() {
+        \(PreviewPage.setupScript(font: font, fontSize: fontSize))
+        \(PreviewPage.renderScript(markdown)).then(function() {
+            const images = Array.from(document.images);
+            images.forEach(function(image) { image.loading = 'eager'; });
+            // Pictures in inline SVG and CSS can't say whether they have
+            // loaded, so load the same addresses as images too.
+            const addresses = Array.from(document.querySelectorAll('svg image'), function(image) { return image.href.baseVal; });
+            document.querySelectorAll('#content [style]').forEach(function(node) {
+                for (const match of node.style.cssText.matchAll(/url\\("(.*?)"\\)/g)) { addresses.push(match[1]); }
+            });
+            new Set(addresses).forEach(function(address) {
+                if (!address || address.startsWith('#')) return;
+                const image = new Image();
+                image.src = address;
+                images.push(image);
+            });
+            const loads = images.filter(function(image) { return !image.complete; }).map(function(image) {
+                return new Promise(function(done) { image.onload = image.onerror = done; });
+            });
+            const limit = new Promise(function(done) { setTimeout(done, \(Self.imageTimeLimit * 1000)); });
+            return Promise.race([Promise.all(loads), limit]);
+        }).catch(function() {}).then(function() {
             window.webkit.messageHandlers.renderDone.postMessage('done');
         });
         """
@@ -119,8 +154,36 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
+        if case .allow = page.decision(for: navigationAction) {
+            decisionHandler(.allow)
+        } else {
+            decisionHandler(.cancel)
+        }
+    }
+
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        pageLoadFailed(navigation, error)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        pageLoadFailed(navigation, error)
+    }
+
+    /// A navigation the document tried and was refused also ends up here. It
+    /// changes nothing on the page, so the export goes on.
+    private func pageLoadFailed(_ navigation: WKNavigation?, _ error: Error) {
+        guard navigation === pageLoad else { return }
         finish(.failure(error))
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pageLoad = page.recover(webView)
+        if pageLoad == nil { finish(.failure(Self.cannotExport)) }
     }
 
     // MARK: - WKScriptMessageHandler
@@ -179,15 +242,5 @@ final class PDFExporter: NSObject, WKNavigationDelegate, WKScriptMessageHandler 
         let invalid = CharacterSet(charactersIn: "/\\:?*\"<>|")
         let cleaned = name.components(separatedBy: invalid).joined(separator: "-")
         return cleaned.isEmpty ? "Document" : cleaned
-    }
-
-    private static func jsonString(from value: String) -> String {
-        guard let data = try? JSONEncoder().encode([value]),
-              let json = String(data: data, encoding: .utf8),
-              json.count >= 2
-        else {
-            return "\"\""
-        }
-        return String(json.dropFirst().dropLast())
     }
 }
