@@ -163,12 +163,17 @@ private struct MarkdownEditor: UIViewRepresentable {
             case .image:
                 parent.onImageRequest()
             case .rule:
-                insertBlock(tv, text: "\n\n---\n\n", cursorOffset: nil)
+                // After the selection, so it is kept.
+                let end = tv.selectedRange.location + tv.selectedRange.length
+                insertBlock(tv, range: NSRange(location: end, length: 0), text: "\n\n---\n\n", cursorOffset: nil)
             case .codeBlock:
+                let range = tv.selectedRange
+                let inner = ((tv.text ?? "") as NSString).substring(with: range)
                 insertBlock(
                     tv,
-                    text: "\n```\n\n```\n",
-                    cursorOffset: 5 // place cursor after "\n```\n"
+                    range: range,
+                    text: "\n```\n" + inner + (inner.utf16.last == 10 ? "" : "\n") + "```\n",
+                    cursorOffset: inner.isEmpty ? 5 : nil // place cursor after "\n```\n"
                 )
             }
         }
@@ -234,8 +239,7 @@ private struct MarkdownEditor: UIViewRepresentable {
             tv.selectedRange = NSRange(location: urlStart, length: urlLength)
         }
 
-        private func insertBlock(_ tv: UITextView, text: String, cursorOffset: Int?) {
-            let range = tv.selectedRange
+        private func insertBlock(_ tv: UITextView, range: NSRange, text: String, cursorOffset: Int?) {
             replace(tv, range: range, with: text)
             if let offset = cursorOffset {
                 setCursor(tv, to: range.location + offset)
@@ -245,13 +249,11 @@ private struct MarkdownEditor: UIViewRepresentable {
         }
 
         private func replace(_ tv: UITextView, range: NSRange, with string: String) {
-            guard let start = tv.position(from: tv.beginningOfDocument, offset: range.location),
-                  let end = tv.position(from: start, offset: range.length),
-                  let textRange = tv.textRange(from: start, to: end) else {
-                return
-            }
-            tv.replace(textRange, withText: string)
-            // Manually sync binding — replace() doesn't always trigger textViewDidChange on iOS.
+            guard range.location + range.length <= (tv.text as NSString).length else { return }
+            tv.selectedRange = range
+            // Not replace(_:withText:): on iPad that turns "---" into a dash, even with smart dashes off.
+            tv.insertText(string)
+            // Manually sync binding — a change made in code doesn't always trigger textViewDidChange on iOS.
             parent.text = tv.text
         }
 

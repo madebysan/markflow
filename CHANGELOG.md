@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Images next to a file opened from Files or another app now show in the preview. iOS only lets Markflow read the file itself, so the first time, a **Show images from this file's folder** button asks you to pick that folder; Markflow remembers it after that.
 - Task list checkboxes (`- [x]`) show again in the preview. A safety filter added in May removed every form input, which turned them into plain bullets.
+- Safer preview: a document can no longer replace the preview with a web page, and only pictures are read from a folder you allow.
+- Exported PDFs include the images you see in the preview, and wait for slow ones.
+- The Code Block and Horizontal Rule buttons keep the text you selected.
+- On iPad, the Horizontal Rule button adds a line instead of a long dash.
+- Allowing a folder that contains the file's own folder shows the right images.
 
 ## 0.2.0 (2026-05-12)
 

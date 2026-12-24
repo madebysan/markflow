@@ -21,14 +21,11 @@ struct PreviewView: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.defaultWebpagePreferences.allowsContentJavaScript = true
-        context.coordinator.imageHandler.folder = FolderAccess.imageFolder(for: documentURL)
+        context.coordinator.page.imageHandler.folder = FolderAccess.imageFolder(for: documentURL)
         context.coordinator.folderAccessVersion = folderAccessVersion
         context.coordinator.documentURL = documentURL
-        config.setURLSchemeHandler(context.coordinator.imageHandler, forURLScheme: DocumentImageSchemeHandler.scheme)
 
-        let webView = WKWebView(frame: .zero, configuration: config)
+        let webView = WKWebView(frame: .zero, configuration: context.coordinator.page.makeConfiguration())
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear
@@ -41,7 +38,7 @@ struct PreviewView: UIViewRepresentable {
 
         context.coordinator.webView = webView
 
-        loadTemplate(into: webView)
+        context.coordinator.page.load(in: webView)
         context.coordinator.pendingMarkdown = markdown
 
         return webView
@@ -57,44 +54,12 @@ struct PreviewView: UIViewRepresentable {
             || context.coordinator.documentURL != documentURL {
             context.coordinator.folderAccessVersion = folderAccessVersion
             context.coordinator.documentURL = documentURL
-            context.coordinator.imageHandler.folder = FolderAccess.imageFolder(for: documentURL)
+            context.coordinator.page.imageHandler.folder = FolderAccess.imageFolder(for: documentURL)
         }
-        if context.coordinator.isReady {
-            applyFontPreferences(in: webView)
-            render(markdown: markdown, in: webView)
+        if context.coordinator.isReady, PreviewPage.isPreviewPage(webView.url) {
+            webView.evaluateJavaScript(PreviewPage.fontScript(font: font, fontSize: previewFontSize), completionHandler: nil)
+            webView.evaluateJavaScript(PreviewPage.renderScript(markdown), completionHandler: nil)
         }
-    }
-
-    private func applyFontPreferences(in webView: WKWebView) {
-        // jsonString returns a string already wrapped in JS quotes —
-        // interpolate it directly, do not add extra surrounding quotes.
-        let family = Self.jsonString(from: font.cssFamily)
-        let stretch = Self.jsonString(from: font.cssStretch)
-        let js = "setFontPreferences(\(family), \(stretch), \(Int(previewFontSize)))"
-        webView.evaluateJavaScript(js, completionHandler: nil)
-    }
-
-    private func loadTemplate(into webView: WKWebView) {
-        let url = PreviewAssets.previewHTMLURL
-        // Grant read access to the whole Documents folder so images saved
-        // under Documents/images/ can be loaded by the page.
-        webView.loadFileURL(url, allowingReadAccessTo: PreviewAssets.documentsURL)
-    }
-
-    private func render(markdown: String, in webView: WKWebView) {
-        let escaped = Self.jsonString(from: markdown)
-        webView.evaluateJavaScript("render(\(escaped))", completionHandler: nil)
-    }
-
-    private static func jsonString(from value: String) -> String {
-        guard let data = try? JSONEncoder().encode([value]),
-              let json = String(data: data, encoding: .utf8),
-              json.count >= 2
-        else {
-            return "\"\""
-        }
-        let trimmed = String(json.dropFirst().dropLast())
-        return trimmed
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
@@ -103,27 +68,20 @@ struct PreviewView: UIViewRepresentable {
         var pendingFont: DocumentFont = .system
         var pendingFontSize: Double = 17
         var isReady: Bool = false
-        let imageHandler = DocumentImageSchemeHandler()
+        let page = PreviewPage()
         var folderAccessVersion = 0
         var documentURL: URL?
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            guard PreviewPage.isPreviewPage(webView.url) else { return }
             isReady = true
-            // Relative image paths load through DocumentImageSchemeHandler:
-            // from the document's folder when Markflow may read it, then from
-            // Documents/, where images inserted in the app live.
-            let escapedBase = PreviewView.jsonString(from: DocumentImageSchemeHandler.basePath)
-            webView.evaluateJavaScript("window.imageBasePath = \(escapedBase);", completionHandler: nil)
+            webView.evaluateJavaScript(PreviewPage.setupScript(font: pendingFont, fontSize: pendingFontSize), completionHandler: nil)
+            webView.evaluateJavaScript(PreviewPage.renderScript(pendingMarkdown), completionHandler: nil)
+        }
 
-            let family = PreviewView.jsonString(from: pendingFont.cssFamily)
-            let stretch = PreviewView.jsonString(from: pendingFont.cssStretch)
-            webView.evaluateJavaScript(
-                "setFontPreferences(\(family), \(stretch), \(Int(pendingFontSize)))",
-                completionHandler: nil
-            )
-
-            let escaped = PreviewView.jsonString(from: pendingMarkdown)
-            webView.evaluateJavaScript("render(\(escaped))", completionHandler: nil)
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            isReady = false
+            _ = page.recover(webView)
         }
 
         func webView(
@@ -131,20 +89,16 @@ struct PreviewView: UIViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
-            guard navigationAction.navigationType == .linkActivated,
-                  let url = navigationAction.request.url else {
+            switch page.decision(for: navigationAction) {
+            case .allow:
                 decisionHandler(.allow)
-                return
-            }
-
-            if url.isFileURL {
-                decisionHandler(.allow)
-                return
-            }
-
-            decisionHandler(.cancel)
-            if UIApplication.shared.canOpenURL(url) {
-                UIApplication.shared.open(url)
+            case .cancel:
+                decisionHandler(.cancel)
+            case .openOutside(let url):
+                decisionHandler(.cancel)
+                if UIApplication.shared.canOpenURL(url) {
+                    UIApplication.shared.open(url)
+                }
             }
         }
     }

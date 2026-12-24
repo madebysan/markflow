@@ -121,6 +121,7 @@ struct DocumentView: View {
         let font = DocumentFont(rawValue: fontRaw) ?? .system
         PDFExporter.export(
             markdown: workingText,
+            documentURL: currentURL,
             font: font,
             fontSize: previewFontSize,
             title: displayName

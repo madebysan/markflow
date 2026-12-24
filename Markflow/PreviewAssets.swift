@@ -36,9 +36,12 @@ enum PreviewAssets {
     /// Mirrors bundled preview assets to Documents/preview/ so WKWebView can
     /// load preview.html with allowingReadAccessTo: Documents — letting it
     /// resolve user-saved images that live under Documents/images/.
-    /// Only re-copies when the bundle build version changes.
+    /// Only re-copies when the app's version or build changes.
     static func ensure() {
-        let current = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "0"
+        let info = Bundle.main.infoDictionary
+        let version = (info?["CFBundleShortVersionString"] as? String) ?? "0"
+        let build = (info?["CFBundleVersion"] as? String) ?? "0"
+        let current = "\(version) (\(build))"
         let stored = UserDefaults.standard.string(forKey: buildVersionKey)
         let fm = FileManager.default
         let exists = fm.fileExists(atPath: folderURL.path)

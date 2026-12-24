@@ -50,7 +50,7 @@ WHAT YOU CAN DO
 • Read with a clean, native preview
 • Edit with a markdown toolbar above the keyboard. Bold, italic, headings, lists, links, images, code, quotes, all one tap away.
 • Pinch to zoom in both Preview and Edit
-• Export an edited copy via the system share sheet
+• Export as PDF, or share an edited copy
 • Tap Create to start a new blank file, or "Welcome to Markflow" for a full feature tour
 
 
@@ -61,12 +61,12 @@ WHAT IT RENDERS
 • Mermaid flowcharts and diagrams
 • GitHub-flavored markdown tables
 • Task lists with checkboxes
-• Inline images (absolute URLs)
+• Images from the web, and images stored next to your file once you allow its folder
 
 
 PRIVACY
 
-Markflow collects no data. No accounts. No login. No analytics. No tracking. No ads. Documents render in a sandboxed view that can't send anything out. The only time Markflow goes online is to show an image a document links to on the web, such as a README badge.
+Markflow collects no data. No accounts. No login. No analytics. No tracking. No ads. Documents render in a sandboxed view. The only time Markflow goes online is to show an image a document links to on the web, such as a README badge.
 
 Your files stay on your device.
 
@@ -143,38 +143,30 @@ No further checkboxes required. Skip the entire data-collection grid.
 - **Notes to reviewer:**
 
 ```
-RESUBMISSION: 0.1.0 (2)
+Markflow is a Markdown reader and editor for .md files. This is an update to version 0.2.0.
 
-This build addresses all three issues from the 4/24/2026 rejection of 0.1.0 (1):
+No login, no accounts, no data collection. The app reads files you open from Files, Mail or the share sheet and shows them on the device. It goes online only to display an image that a document links to on the web.
 
-1. 5.2.5 Trademark: Subtitle changed from "Markdown reader for iOS" to "Open .md files anywhere". Home-screen tagline and description also cleaned of "iOS" references.
-
-2. 2.1 App Completeness (blank page on Create). Root cause: Create passed an empty string to the document view, which entered Edit mode with no content and no auto-shown keyboard, rendering as blank on iPad. Fix: Create now loads a visible starter template ("# Untitled" + short paragraph) so Preview mode shows rendered content on first appear.
-
-3. 1.5 Support URL: Replaced GitHub issues tracker URL with a user-facing support page at github.com/madebysan/markflow/blob/main/docs/support.md (FAQ + contact email).
-
----
-
-Markflow is a markdown reader and editor for .md files.
-
-No login, no permissions, no data collection. The app reads files you open via Files, Mail, or the share sheet and renders them locally in a sandboxed WKWebView. It only connects to the internet to display images a document links to on the web.
+What changed in 0.3.0:
+- Images stored next to a file can be shown. iOS gives the app access to the file only, so a "Show images from this file's folder" button asks the user to pick that folder.
+- Checkboxes in task lists show again.
+- Exported PDFs include the document's images.
+- A document can no longer navigate the preview to another page.
 
 To test:
-1. Tap "Welcome to Markflow" on the home screen. A full markdown tour loads (headings, code blocks, mermaid diagrams, tables). Use the Preview/Edit picker in the nav bar to switch modes.
-2. Tap "Create" to start a new blank document with a starter heading. Opens in Preview mode; tap Edit to write.
-3. Tap "Browse" to pick any .md file from the Files app.
-4. The share button in the nav bar exports an edited copy.
-
-The vendored mermaid.min.js (3 MB) renders diagrams locally. No remote code execution. CSP is locked to script-src 'self'.
+1. Tap "Welcome to Markflow" on the home screen. A sample document opens in the preview.
+2. Tap the round eye and pencil button at the bottom to switch between Preview and Edit.
+3. Tap the menu at the top right and choose Export as PDF.
+4. Tap Create to start a new document, or Browse to open a .md file from Files.
 ```
 
 ## Version Release
 
-- Automatic after approval
+- Manual: san releases it after approval
 
 ## Build
 
-- 0.1.0 (build 2) — resubmission after 0.1.0 (1) rejection
+- 0.3.0 (build 7)
 
 ## Changes in 0.1.0 (2) — resubmission notes
 
